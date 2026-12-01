@@ -38,13 +38,18 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         }
         public ICommand EditCommand { get; }
         public ICommand DeleteCommand { get; }
-        public ArticlesListingItemViewModel(Article article, List<Tag> allTags, ModalNavigationStore modalNavigationStore, ArticlesStore articlesStore, Services.IApiClient _apiClient, IArticleService _articleService)
+        public ArticlesListingItemViewModel(
+            Article article, 
+            List<Tag> allTags, 
+            ModalNavigationStore modalNavigationStore, 
+            ArticlesStore articlesStore, 
+            IApiClient apiClient, IArticleService articleService)
         {
             Article = article;
             _allTags = allTags;
 
             EditCommand = new OpenEditArticleCommand(this, modalNavigationStore, articlesStore, _allTags);
-            DeleteCommand = new DeleteArticleCommand(this, articlesStore);
+            DeleteCommand = new DeleteArticleCommand(this, articlesStore, apiClient, articleService);
 
         }
         public void Update(Article article)

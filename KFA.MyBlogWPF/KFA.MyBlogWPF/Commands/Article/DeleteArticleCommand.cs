@@ -6,6 +6,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using KFA.MyBlogWPF.Services;
+using KFA.MyBlogWPF.Models;
+using KFA.MyBlogWPF.ViewModels.Tags;
+using System.Diagnostics;
 
 namespace KFA.MyBlogWPF.Commands.Article
 {
@@ -13,11 +17,19 @@ namespace KFA.MyBlogWPF.Commands.Article
     {
         private readonly ArticlesListingItemViewModel _articlesListingItemViewModel;
         private readonly ArticlesStore _articleStore;
+        private readonly IApiClient _apiClient;
+        private readonly IArticleService _articleService;
 
-        public DeleteArticleCommand(ArticlesListingItemViewModel articlesListingItemViewModel, ArticlesStore articleStore)
+        public DeleteArticleCommand(
+            ArticlesListingItemViewModel articlesListingItemViewModel, 
+            ArticlesStore articleStore, 
+            IApiClient apiClient, 
+            IArticleService articleService)
         {
             _articlesListingItemViewModel = articlesListingItemViewModel;
             _articleStore = articleStore;
+            _apiClient = apiClient;
+            _articleService = articleService;
         }
 
         public override async Task ExecuteAsync(object parameter)
@@ -27,11 +39,16 @@ namespace KFA.MyBlogWPF.Commands.Article
             Model.Article article = _articlesListingItemViewModel.Article;
             try
             {
-                await _articleStore.Delete(article.Id);
+                var success = await _articleService.DeleteArticleAsync(article);
+                if (!success)
+                {
+                    _articlesListingItemViewModel.ErrorMessage = "Не удалось удалить статью на сервере";
+                }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _articlesListingItemViewModel.ErrorMessage = $"Failed to delete article {article.Title}";
+                Debug.WriteLine($"❌ Исключение при удалении: {ex.Message}");
             }
             finally
             {

@@ -55,9 +55,26 @@ namespace KFA.MyBlogWPF.Services
             }
         }
 
-        public Task<bool> DeleteArticleAsync(Article article)
+        public async Task<bool> DeleteArticleAsync(Article article)
         {
-            throw new NotImplementedException();
+            try
+            {
+                var endpoint = $"Article/Delete?Id={article.Id}";
+
+                var response = await _apiClient.DeleteAsync(endpoint);
+                if (response.IsSuccessStatusCode)
+                {
+                    Debug.WriteLine($"✅ Статья {article.Title} c id = {article.Id} удалена");
+                    await _articlesStore.Delete(article.Id);
+                    return true;
+                }
+                Debug.WriteLine($"Ошибка при удалении статьи {article.Title}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"❌ Исключение при удалении статьи: {article.Title}");
+            }
         }
 
         public async Task<List<Article>> GetAllArticlesAsync()
