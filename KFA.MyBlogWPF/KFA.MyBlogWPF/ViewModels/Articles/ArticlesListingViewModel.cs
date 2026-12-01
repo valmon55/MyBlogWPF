@@ -82,7 +82,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         {
             try
             {
-                List<Tag> _allTags = await _tagService.GetAllTagAsync();
+                //List<Tag> _allTags = await _tagService.GetAllTagAsync();
                 var articles = await _articleService.GetAllArticlesAsync();
                 _articlesListingItemViewModels.Clear();
                 if (articles != null)
@@ -90,8 +90,8 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
                     foreach (var article in articles)
                     {
                         _articlesListingItemViewModels.Add(
-                            new ArticlesListingItemViewModel(article, _allTags, _modalNavigationStore, 
-                                                            _articleStore, _apiClient, _articleService));
+                            new ArticlesListingItemViewModel(article, _modalNavigationStore, 
+                                                            _articleStore, _apiClient, _articleService, _tagService));
                     }
                     Debug.WriteLine($"🔄 Загружено {articles?.Count ?? 0} статей");
                 }
@@ -125,11 +125,20 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
 
         private async Task OnArticleUpdatedAsync(Article article)
         {
-            ArticlesListingItemViewModel articleViewModel =
-                _articlesListingItemViewModels.FirstOrDefault(x => x.Article.Id == article.Id);
-            if(articleViewModel != null)
+            //ArticlesListingItemViewModel articleViewModel =
+            //    _articlesListingItemViewModels.FirstOrDefault(x => x.Article.Id == article.Id);
+            //if(articleViewModel != null)
+            //{
+            //    articleViewModel.Update(article);
+            //}
+            foreach (var itemViewModel in ArticlesListingItemViewModels)
             {
-                articleViewModel.Update(article);
+                if (itemViewModel.Article.Id == article.Id)
+                {
+                    itemViewModel.Article = article;
+                    itemViewModel.Article.Tags = article.Tags;
+                    break;
+                }
             }
         }
 

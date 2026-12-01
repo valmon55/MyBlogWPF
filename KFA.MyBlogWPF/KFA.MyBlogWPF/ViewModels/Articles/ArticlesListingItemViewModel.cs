@@ -15,7 +15,19 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
     public class ArticlesListingItemViewModel : ViewModelBase
     {
         private readonly List<Tag> _allTags;
-        public Article Article { get; private set; }
+        private Article article;
+        public Article Article 
+        {
+            get => article;
+            set
+            {
+                article = value;
+                OnPropertyChanged(nameof(Title));
+                OnPropertyChanged(nameof(Content));
+                OnPropertyChanged(nameof(ArticleDate));
+                OnPropertyChanged(nameof(Comments));
+            }
+        }
         public string Title => Article.Title;
         public string Content => Article.Content;
         public DateTime ArticleDate => Article.ArticleDate;
@@ -40,15 +52,17 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         public ICommand DeleteCommand { get; }
         public ArticlesListingItemViewModel(
             Article article, 
-            List<Tag> allTags, 
+            //List<Tag> allTags, 
             ModalNavigationStore modalNavigationStore, 
             ArticlesStore articlesStore, 
-            IApiClient apiClient, IArticleService articleService)
+            IApiClient apiClient, 
+            IArticleService articleService,
+            ITagService tagService)
         {
             Article = article;
-            _allTags = allTags;
+            //_allTags = allTags;
 
-            EditCommand = new OpenEditArticleCommand(this, modalNavigationStore, articlesStore, _allTags);
+            EditCommand = new OpenEditArticleCommand(this, modalNavigationStore, articlesStore, apiClient, articleService, tagService);
             DeleteCommand = new DeleteArticleCommand(this, articlesStore, apiClient, articleService);
 
         }

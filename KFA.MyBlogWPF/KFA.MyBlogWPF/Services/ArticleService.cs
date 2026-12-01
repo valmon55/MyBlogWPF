@@ -94,9 +94,38 @@ namespace KFA.MyBlogWPF.Services
             return articles;
         }
 
-        public Task<bool> UpdateArticleAsync(Article article)
+        public async Task<bool> UpdateArticleAsync(Article article)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrEmpty(article.Content) || string.IsNullOrEmpty(article.Title))
+                throw new ArgumentException("Заголовок или содержимое статьи не должно быть пустым", nameof(article.Content));
+
+            const string endpoint = "Article/Update";
+            try
+            {
+                var request = new EditArticleRequest()
+                {
+                    Id = article.Id,
+                    Title = article.Title,
+                    Content = article.Content,
+                    ArticleDate = article.ArticleDate,
+                    Tags = article.Tags
+                };
+
+                Debug.WriteLine($"⏱️ Начало обновления статьи ID={article.Id}");
+                var response = await _apiClient.PostAsync<EditArticleRequest, UserResponse>(endpoint, request);
+                Debug.WriteLine($"⏱️ Завершение обновления. Success={response.IsSuccess}");
+                if (response.IsSuccess)
+                {
+                    Debug.WriteLine($"✅ Статья c Id: {request.Id} и Title: {request.Title} успешно обновлена");
+                    return true;
+                }
+                Debug.WriteLine($"Ошибка при добавлении статьи с Title: {article.Title}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"❌ Исключение при добавлении статьи c Id: {article.Id} и Title: {article.Title}");
+            }
         }
     }
 }

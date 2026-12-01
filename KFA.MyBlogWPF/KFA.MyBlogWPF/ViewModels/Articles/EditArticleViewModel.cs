@@ -1,6 +1,7 @@
 ﻿using KFA.MyBlogWPF.Commands;
 using KFA.MyBlogWPF.Commands.Article;
 using KFA.MyBlogWPF.Models;
+using KFA.MyBlogWPF.Services;
 using KFA.MyBlogWPF.Stores;
 using System;
 using System.Collections.Generic;
@@ -17,10 +18,13 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         public ArticleDetailsFormViewModel ArticleDetailsFormViewModel { get; }
 
         public EditArticleViewModel(Article article, ArticlesStore articlesStore,
-                                    ModalNavigationStore modalNavigationStore, List<Tag> allTags)
+                                    ModalNavigationStore modalNavigationStore, 
+                                    IApiClient apiClient,
+                                    IArticleService articleService,
+                                    List<Tag> allTags)
         {
             ArticleId = article.Id;
-            ICommand submitCommand = new EditArticleCommand(this, modalNavigationStore, articlesStore);
+            ICommand submitCommand = new EditArticleCommand(this, modalNavigationStore, articlesStore, apiClient, articleService);
             ICommand cancelCommand = new CloseModalCommand(modalNavigationStore);
             ArticleDetailsFormViewModel = new ArticleDetailsFormViewModel(submitCommand, cancelCommand)
             {
