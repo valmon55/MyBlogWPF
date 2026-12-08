@@ -1,5 +1,6 @@
 ﻿using KFA.MyBlogWPF.Commands.Comment;
 using KFA.MyBlogWPF.Models;
+using KFA.MyBlogWPF.Services;
 using KFA.MyBlogWPF.Stores;
 using System;
 using System.Collections.Generic;
@@ -13,16 +14,24 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
     public class CommentsListingItemViewModel : ViewModelBase
     {
         public Comment Comment { get; private set; }
-        private readonly int _articleId;
+        private readonly Article _article;
         private readonly ModalNavigationStore _modalNavigationStore;
         private readonly CommentsStore _commentsStore;
+        private readonly ICommentService _commentService;
 
-        public CommentsListingItemViewModel(int articleId, Comment comment, ModalNavigationStore modalNavigationStore, CommentsStore commentsStore)
+        public CommentsListingItemViewModel(
+            Article article, 
+            Comment comment, 
+            ModalNavigationStore modalNavigationStore, 
+            CommentsStore commentsStore, 
+            ICommentService commentService)
         {
             Comment = comment;
-            _articleId = articleId;
+            _article = article;
             _modalNavigationStore = modalNavigationStore;
             _commentsStore = commentsStore;
+            _commentService = commentService;
+
             EditCommand = new OpenEditCommentCommand(this, modalNavigationStore, commentsStore);
             DeleteCommand = new DeleteCommentCommand(this, commentsStore);
         }
@@ -55,7 +64,9 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
         public int Id => Comment.Id;
         public string CommentText => Comment.Comment_Text;
         public string CommentDate => Comment.CommentDate.ToShortDateString();
-        public string UserName => Comment?.User.First_Name + " " + Comment?.User.Last_Name;
+        public string UserName => Comment?.User.First_Name ?? "" + " " +
+                                Comment?.User.Middle_Name ?? "" + " " +
+                                Comment?.User.Last_Name ?? "";
         public ICommand EditCommand { get; }
         public ICommand DeleteCommand { get; }
 

@@ -1,4 +1,5 @@
 ﻿using KFA.MyBlogWPF.Commands.Comment;
+using KFA.MyBlogWPF.Configuration;
 using KFA.MyBlogWPF.Models;
 using KFA.MyBlogWPF.Services;
 using KFA.MyBlogWPF.Stores;
@@ -16,9 +17,13 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
     public class ArticlesDetailsViewModel : ViewModelBase
     {
         private readonly SelectedArticleStore _selectedArticleStore;
+        private readonly IApiClient _apiClient;
+        private readonly ApiSettings _apiSettings;
+        private readonly AppSettings _appSettings;
         private readonly ModalNavigationStore _modalNavigationStore;
         private readonly CommentsStore _commentsStore;
         private readonly ICommentService _commentService;
+        private readonly IUserService _userService;
         private Article SelectedArticle => _selectedArticleStore.SelectedArticle;
         public bool HasSelectedArticle => SelectedArticle != null;
         public string Title => SelectedArticle?.Title;
@@ -49,12 +54,19 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
                 OnPropertyChanged(nameof(AddCommentCommand));
             }     
         }
-        public ArticlesDetailsViewModel(SelectedArticleStore selectedArticleStore, 
+        public ArticlesDetailsViewModel(SelectedArticleStore selectedArticleStore,
                                         ModalNavigationStore modalNavigationStore,
                                         CommentsStore commentsStore,
-                                        ICommentService commentService)
+                                        ICommentService commentService,
+                                        IApiClient apiClient,
+                                        ApiSettings apiSettings,
+                                        AppSettings appSettings,
+                                        IUserService userService)
         {
             _selectedArticleStore = selectedArticleStore;
+            _apiClient = apiClient;
+            _apiSettings = apiSettings;
+            _appSettings = appSettings;
             _modalNavigationStore = modalNavigationStore;
             _commentsStore = commentsStore;
             _commentService = commentService;
@@ -67,6 +79,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             _commentsStore.CommentDeleted += CommentsStore_CommentDeleted;
 
             AddCommentCommand = new OpenAddCommentCommand(modalNavigationStore, commentsStore, null);
+            _userService = userService;
         }
 
         private void CommentsStore_CommentDeleted(int Id)
@@ -111,7 +124,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             if (SelectedArticle != null)
             {
                 AddCommentCommand = new OpenAddCommentCommand(_modalNavigationStore, _commentsStore, SelectedArticle.Id);
-                LoadCommentsForArticle(SelectedArticle.Id);
+                LoadCommentsForArticle(SelectedArticle);
             }
             else
             {
@@ -119,10 +132,13 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
                 CommentsListingViewModel = null;
             }
         }
-        public void LoadCommentsForArticle(int articleId)
+        public async Task LoadCommentsForArticle(Article article)
         {
-            CommentsListingViewModel = new CommentsListingViewModel(articleId, _modalNavigationStore, _commentsStore);
-            CommentsListingViewModel.LoadComments();
+            CommentsListingViewModel = new CommentsListingViewModel(article, _modalNavigationStore, 
+                                                                    _commentsStore, _commentService,
+                                                                    _apiClient, _apiSettings, _appSettings,
+                                                                    _userService);
+            await CommentsListingViewModel.ReloadAllArticleCommentsAsync(article);
         }
     }
 }

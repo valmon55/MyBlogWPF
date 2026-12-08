@@ -1,4 +1,6 @@
-﻿using KFA.MyBlogWPF.Stores;
+﻿using KFA.MyBlogWPF.Configuration;
+using KFA.MyBlogWPF.Services;
+using KFA.MyBlogWPF.Stores;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,12 +14,25 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
     {
         public CommentsListingViewModel CommentsListingViewModel { get; }
         public ICommand AddComment { get; }
-        public CommentsViewModel(SelectedArticleStore selectedArticleStore,
+        public CommentsViewModel(IApiClient apiClient,
+                                ApiSettings apiSettings,
+                                AppSettings appSettings, 
+                                SelectedArticleStore selectedArticleStore,
                                 ModalNavigationStore modalNavigationStore,
-                                CommentsStore commentsStore)
+                                CommentsStore commentsStore,
+                                ICommentService commentService,
+                                IUserService userService)
         {
-            CommentsListingViewModel = new CommentsListingViewModel(selectedArticleStore.SelectedArticle.Id, 
-                                            modalNavigationStore, commentsStore);
+            CommentsListingViewModel = 
+                new CommentsListingViewModel(
+                    selectedArticleStore.SelectedArticle, 
+                    modalNavigationStore, 
+                    commentsStore,
+                    commentService,
+                    apiClient,
+                    apiSettings, 
+                    appSettings,
+                    userService);
             //AddComment = new OpenAddCommentCommand(articleId, modalNavigationStore, commentsStore);
         }
 

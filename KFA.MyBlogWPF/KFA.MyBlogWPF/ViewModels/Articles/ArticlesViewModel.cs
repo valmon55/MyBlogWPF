@@ -22,13 +22,23 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
                                 CommentsStore commentsStore,
                                 IArticleService articleService,
                                 ICommentService commentService,
-                                ITagService tagService)
+                                ITagService tagService,
+                                IUserService userService)
         {
             ArticlesListingViewModel = new ArticlesListingViewModel(
                                             apiClient,apiSettings, appSettings, featureFlags, 
                                             modalNavigationStore, selectedArticleStore,articleStore,
                                             articleService, tagService);
-            ArticlesDetailsViewModel = new ArticlesDetailsViewModel(selectedArticleStore, modalNavigationStore, commentsStore, commentService);
+            ArticlesDetailsViewModel = 
+                new ArticlesDetailsViewModel(
+                    selectedArticleStore, 
+                    modalNavigationStore, 
+                    commentsStore, 
+                    commentService,
+                    apiClient, 
+                    apiSettings, 
+                    appSettings,
+                    userService);
             
             AddArticlesCommand = 
                 new OpenAddArticleCommand(modalNavigationStore, articleStore, apiClient, articleService, tagService);

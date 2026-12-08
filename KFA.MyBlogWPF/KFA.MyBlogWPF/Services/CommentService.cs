@@ -39,6 +39,8 @@ namespace KFA.MyBlogWPF.Services
             var comments = commentsRequest.Select(x => new Comment()
             {
                 Id = x.Id,
+                Article = article,
+                ArticleId = article.Id,
                 Comment_Text = x.Comment,
                 CommentDate = x.CommentDate,
                 UserId = x.UserId

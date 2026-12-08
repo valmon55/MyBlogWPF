@@ -1,8 +1,12 @@
-﻿using KFA.MyBlogWPF.Models;
+﻿using KFA.MyBlogWPF.Configuration;
+using KFA.MyBlogWPF.Models;
+using KFA.MyBlogWPF.Services;
 using KFA.MyBlogWPF.Stores;
+using KFA.MyBlogWPF.ViewModels.Articles;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
@@ -13,56 +17,100 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
 {
     public class CommentsListingViewModel : ViewModelBase
     {
-        private int _articleId;
-        private ModalNavigationStore _modalNavigationStore;
-        private CommentsStore _commentsStore;
+        private Article _article;
+        private readonly IApiClient _apiClient;
+        private readonly ApiSettings _apiSettings;
+        private readonly AppSettings _appSettings;
+        private readonly ModalNavigationStore _modalNavigationStore;
+        private readonly CommentsStore _commentsStore;
+        private readonly ICommentService _commentService;
+        private readonly IUserService _userService;
 
         private readonly ObservableCollection<CommentsListingItemViewModel> _commentsListingItemViewModels;
         public IEnumerable<CommentsListingItemViewModel> CommentsListingItemViewModels => _commentsListingItemViewModels;
-        public CommentsListingViewModel(int articleId, ModalNavigationStore modalNavigationStore, CommentsStore commentsStore)
+        public CommentsListingViewModel(
+            Article article,
+            ModalNavigationStore modalNavigationStore,
+            CommentsStore commentsStore,
+            ICommentService commentService,
+            IApiClient apiClient,
+            ApiSettings apiSettings,
+            AppSettings appSettings,
+            IUserService userService)
         {
-            _articleId = articleId;
+            _article = article;
+
+            _apiClient = apiClient;
+            _apiSettings = apiSettings;
+            _appSettings = appSettings;
             _modalNavigationStore = modalNavigationStore;
             _commentsStore = commentsStore;
+            _commentService = commentService;
             ///Пока так
             ///TODO: при интеграции запрашивать список комментариев 
             _commentsListingItemViewModels = new ObservableCollection<CommentsListingItemViewModel>();
-            
+
             //comments = new ObservableCollection<Comment>();
 
-            //_commentsStore.CommentAdded += CommentsStore_CommentAdded;
-            //_commentsStore.CommentUpdated += CommentsStore_CommentUpdated;
-            //_commentsStore.CommentDeleted += CommentsStore_CommentDeleted;
+            _commentsStore.CommentAdded += OnCommentAdded;
+            _commentsStore.CommentUpdated += OnCommentUpdated;
+            _commentsStore.CommentDeleted += OnCommentDeleted;
+            _userService = userService;
 
             //LoadComments();
         }
-        public void LoadComments()
+
+        private void OnCommentDeleted(int obj)
         {
-            //var comments = new List<Comment>()
-            //{
-            //    new Comment(){ Id = 1, ArticleId = _articleId, CommentDate = DateTime.Now, 
-            //        Comment_Text = "Comment 1",
-            //        User = new User(){ Id = 1, First_Name = "Sherlok", Last_Name = "Holms"}
-            //    },
-            //    new Comment(){ Id = 2, ArticleId = _articleId, CommentDate = DateTime.Now, 
-            //        Comment_Text = "Comment 2", 
-            //        User = new User(){ Id = 2, First_Name = "Patric", Last_Name = "Jane" }
-            //    }
-            //};
-            //foreach(var comment in comments)
-            //{
-            //    AddComment(comment);
-            //}
+            throw new NotImplementedException();
         }
 
-        //protected override void Dispose()
-        //{
-        //    _commentsStore.CommentAdded -= CommentsStore_CommentAdded;
-        //    _commentsStore.CommentUpdated -= CommentsStore_CommentUpdated;
-        //    _commentsStore.CommentDeleted -= CommentsStore_CommentDeleted;
+        private void OnCommentUpdated(Comment comment)
+        {
+            throw new NotImplementedException();
+        }
 
-        //    base.Dispose();
-        //}
+        private void OnCommentAdded(Comment comment)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task ReloadAllArticleCommentsAsync(Article article)
+        {
+            try
+            {
+                //List<Tag> _allTags = await _tagService.GetAllTagAsync();
+                var comments = await _commentService.GetAllArticleCommentsAsync(article);
+                var users = await _userService.GetAllUsersAsync();
+                _commentsListingItemViewModels.Clear();
+                if (comments != null)
+                {
+                    foreach (var comment in comments)
+                    {
+                        comment.User = users.Where(x => x.Id == comment.UserId).FirstOrDefault();
+                        _commentsListingItemViewModels.Add(
+                            new CommentsListingItemViewModel(article, comment, _modalNavigationStore,
+                                                            _commentsStore, _commentService));
+                    }
+                    Debug.WriteLine($"🔄 Загружено {comments?.Count ?? 0} комментариев");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"❌ Ошибка перезагрузки комментариев: {ex.Message}");
+                // Можно показать ошибку пользователю
+                ErrorMessage = "Не удалось обновить список комментариев";
+            }
+        }
+
+        protected override void Dispose()
+        {
+            _commentsStore.CommentAdded -= OnCommentAdded;
+            _commentsStore.CommentUpdated -= OnCommentUpdated;
+            _commentsStore.CommentDeleted -= OnCommentDeleted;
+
+            base.Dispose();
+        }
         public void DeleteComment(int commentId)
         {
             CommentsListingItemViewModel commentViewModel = 
@@ -85,13 +133,13 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
 
         public void AddComment(Comment comment)
         {
-            CommentsListingItemViewModel commentViewModel = new CommentsListingItemViewModel(
-                _articleId,
-                comment,
-                _modalNavigationStore,
-                _commentsStore
-                );
-            _commentsListingItemViewModels.Add(commentViewModel);
+            //CommentsListingItemViewModel commentViewModel = new CommentsListingItemViewModel(
+            //    _articleId,
+            //    comment,
+            //    _modalNavigationStore,
+            //    _commentsStore
+            //    );
+            //_commentsListingItemViewModels.Add(commentViewModel);
         }
     }
 }
