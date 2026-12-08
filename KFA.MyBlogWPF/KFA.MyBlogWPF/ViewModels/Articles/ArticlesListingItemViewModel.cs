@@ -14,7 +14,6 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
 {
     public class ArticlesListingItemViewModel : ViewModelBase
     {
-        private readonly List<Tag> _allTags;
         private Article article;
         public Article Article 
         {
@@ -52,7 +51,6 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         public ICommand DeleteCommand { get; }
         public ArticlesListingItemViewModel(
             Article article, 
-            //List<Tag> allTags, 
             ModalNavigationStore modalNavigationStore, 
             ArticlesStore articlesStore, 
             IApiClient apiClient, 
@@ -60,7 +58,6 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             ITagService tagService)
         {
             Article = article;
-            //_allTags = allTags;
 
             EditCommand = new OpenEditArticleCommand(this, modalNavigationStore, articlesStore, apiClient, articleService, tagService);
             DeleteCommand = new DeleteArticleCommand(this, articlesStore, apiClient, articleService);
