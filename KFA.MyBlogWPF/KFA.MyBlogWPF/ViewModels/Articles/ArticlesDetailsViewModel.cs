@@ -1,5 +1,6 @@
 ﻿using KFA.MyBlogWPF.Commands.Comment;
 using KFA.MyBlogWPF.Models;
+using KFA.MyBlogWPF.Services;
 using KFA.MyBlogWPF.Stores;
 using KFA.MyBlogWPF.ViewModels.Comments;
 using System;
@@ -17,6 +18,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         private readonly SelectedArticleStore _selectedArticleStore;
         private readonly ModalNavigationStore _modalNavigationStore;
         private readonly CommentsStore _commentsStore;
+        private readonly ICommentService _commentService;
         private Article SelectedArticle => _selectedArticleStore.SelectedArticle;
         public bool HasSelectedArticle => SelectedArticle != null;
         public string Title => SelectedArticle?.Title;
@@ -49,11 +51,13 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         }
         public ArticlesDetailsViewModel(SelectedArticleStore selectedArticleStore, 
                                         ModalNavigationStore modalNavigationStore,
-                                        CommentsStore commentsStore)
+                                        CommentsStore commentsStore,
+                                        ICommentService commentService)
         {
             _selectedArticleStore = selectedArticleStore;
             _modalNavigationStore = modalNavigationStore;
             _commentsStore = commentsStore;
+            _commentService = commentService;
             //_commentsListingViewModel = new CommentsListingViewModel(SelectedArticle.Id, modalNavigationStore, commentsStore);
 
             _selectedArticleStore.SelectedArticleChanged += SelectedArticleStore_SelectedArticleChanged;

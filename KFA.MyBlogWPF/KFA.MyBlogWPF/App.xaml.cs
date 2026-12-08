@@ -119,6 +119,7 @@ namespace KFA.MyBlogWPF
 
                     services.AddScoped<IAuthService, AuthService>();
                     services.AddScoped<IArticleService, ArticleService>();
+                    services.AddScoped<ICommentService, CommentService>();
                     services.AddScoped<ITagService, TagService>();
                     services.AddScoped<IRoleService, RoleService>();
                     services.AddScoped<IUserService, UserService>();
