@@ -81,7 +81,18 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
             {
                 //List<Tag> _allTags = await _tagService.GetAllTagAsync();
                 var comments = await _commentService.GetAllArticleCommentsAsync(article);
-                var users = await _userService.GetAllUsersAsync();
+
+                var users = new List<User>();
+                try
+                {
+                    users = await _userService.GetAllUsersAsync();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"❌ Ошибка получения пользователей при перезагрузке комментариев: {ex.Message}");
+                    ErrorMessage = "Не удалось обновить список пользователей";
+                }
+
                 _commentsListingItemViewModels.Clear();
                 if (comments != null)
                 {

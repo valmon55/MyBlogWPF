@@ -64,9 +64,9 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
         public int Id => Comment.Id;
         public string CommentText => Comment.Comment_Text;
         public string CommentDate => Comment.CommentDate.ToShortDateString();
-        public string UserName => Comment?.User.First_Name ?? "" + " " +
-                                Comment?.User.Middle_Name ?? "" + " " +
-                                Comment?.User.Last_Name ?? "";
+        public string UserName => Comment?.User == null ? "" : Comment?.User.First_Name + " " +
+                                                               Comment?.User.Middle_Name + " " +
+                                                               Comment?.User.Last_Name;
         public ICommand EditCommand { get; }
         public ICommand DeleteCommand { get; }
 

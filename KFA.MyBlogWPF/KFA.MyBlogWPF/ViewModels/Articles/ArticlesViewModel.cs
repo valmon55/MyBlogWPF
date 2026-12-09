@@ -28,7 +28,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             ArticlesListingViewModel = new ArticlesListingViewModel(
                                             apiClient,apiSettings, appSettings, featureFlags, 
                                             modalNavigationStore, selectedArticleStore,articleStore,
-                                            articleService, tagService);
+                                            articleService, userService, tagService);
             ArticlesDetailsViewModel = 
                 new ArticlesDetailsViewModel(
                     selectedArticleStore, 

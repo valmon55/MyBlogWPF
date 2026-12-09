@@ -12,6 +12,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace KFA.MyBlogWPF.ViewModels.Articles
 {
@@ -25,6 +26,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         private readonly SelectedArticleStore _selectedArticleStore;
         private readonly ArticlesStore _articleStore;
         private readonly IArticleService _articleService;
+        private readonly IUserService _userService;
         private readonly ITagService _tagService;
         
         private List<Comment> _allComments;
@@ -57,6 +59,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             SelectedArticleStore selectedArticleStore, 
             ArticlesStore articleStore,
             IArticleService articleService,
+            IUserService userService,
             ITagService tagService)
         {
             _apiClient = apiClient;
@@ -67,6 +70,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             _selectedArticleStore = selectedArticleStore;
             _articleStore = articleStore;
             _articleService = articleService;
+            _userService = userService;
             _tagService = tagService;
 
             _articlesListingItemViewModels = new ObservableCollection<ArticlesListingItemViewModel>();
@@ -84,11 +88,24 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             {
                 //List<Tag> _allTags = await _tagService.GetAllTagAsync();
                 var articles = await _articleService.GetAllArticlesAsync();
+                
+                var users = new List<User>();
+                try
+                {
+                    users = await _userService.GetAllUsersAsync();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"❌ Ошибка получения пользователей при перезагрузке статей: {ex.Message}");
+                    ErrorMessage = "Не удалось обновить список пользователей";
+                }
+
                 _articlesListingItemViewModels.Clear();
                 if (articles != null)
                 {
                     foreach (var article in articles)
                     {
+                        article.User = users.Where(x => x.Id == article.UserId).FirstOrDefault();
                         _articlesListingItemViewModels.Add(
                             new ArticlesListingItemViewModel(article, _modalNavigationStore, 
                                                             _articleStore, _apiClient, _articleService, _tagService));
