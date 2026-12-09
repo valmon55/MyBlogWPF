@@ -1,5 +1,6 @@
 ﻿using KFA.MyBlogWPF.Commands;
 using KFA.MyBlogWPF.Commands.Comment;
+using KFA.MyBlogWPF.Services;
 using KFA.MyBlogWPF.Stores;
 using System;
 using System.Collections.Generic;
@@ -16,9 +17,11 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
         public AddCommentViewModel(
                 int articleId,
                 ModalNavigationStore modalNavigationStore, 
-                CommentsStore commentsStore)
+                CommentsStore commentsStore,
+                IApiClient apiClient,
+                ICommentService commentService)
         {
-            ICommand submitCommand = new AddCommentCommand(this, modalNavigationStore, commentsStore, articleId);
+            ICommand submitCommand = new AddCommentCommand(this, modalNavigationStore, commentsStore, articleId, apiClient, commentService);
             ICommand cancelCommand = new CloseModalCommand(modalNavigationStore);
             CommentDetailsFormViewModel = new CommentDetailsFormViewModel(submitCommand, cancelCommand);
         }

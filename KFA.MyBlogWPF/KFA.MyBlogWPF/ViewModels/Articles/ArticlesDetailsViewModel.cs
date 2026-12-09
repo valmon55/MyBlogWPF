@@ -74,20 +74,20 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
 
             _selectedArticleStore.SelectedArticleChanged += SelectedArticleStore_SelectedArticleChanged;
 
-            _commentsStore.CommentAdded += CommentsStore_CommentAdded;
-            _commentsStore.CommentUpdated += CommentsStore_CommentUpdated;
-            _commentsStore.CommentDeleted += CommentsStore_CommentDeleted;
+            _commentsStore.CommentAdded += OnCommentAdded;
+            _commentsStore.CommentUpdated += OnCommentUpdated;
+            _commentsStore.CommentDeleted += OnCommentDeleted;
 
-            AddCommentCommand = new OpenAddCommentCommand(modalNavigationStore, commentsStore, null);
+            AddCommentCommand = new OpenAddCommentCommand(modalNavigationStore, commentsStore, null, apiClient, commentService);
             _userService = userService;
         }
 
-        private void CommentsStore_CommentDeleted(int Id)
+        private async Task OnCommentDeleted(int Id)
         {
             CommentsListingViewModel?.DeleteComment(Id);
         }
 
-        private void CommentsStore_CommentUpdated(Comment comment)
+        private async Task OnCommentUpdated(Comment comment)
         {
             if (SelectedArticle != null && comment.ArticleId == SelectedArticle.Id)
             {
@@ -95,7 +95,7 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             }
         }
 
-        private void CommentsStore_CommentAdded(Comment comment)
+        private async Task OnCommentAdded(Comment comment)
         {
             if (SelectedArticle != null  && comment.ArticleId ==SelectedArticle.Id)
             {
@@ -106,9 +106,9 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
         protected override void Dispose()
         {
             _selectedArticleStore.SelectedArticleChanged -= SelectedArticleStore_SelectedArticleChanged;
-            _commentsStore.CommentAdded -= CommentsStore_CommentAdded;
-            _commentsStore.CommentUpdated -= CommentsStore_CommentUpdated;
-            _commentsStore.CommentDeleted -= CommentsStore_CommentDeleted;
+            _commentsStore.CommentAdded -= OnCommentAdded;
+            _commentsStore.CommentUpdated -= OnCommentUpdated;
+            _commentsStore.CommentDeleted -= OnCommentDeleted;
             base.Dispose();
         }
         private void SelectedArticleStore_SelectedArticleChanged()
@@ -123,12 +123,12 @@ namespace KFA.MyBlogWPF.ViewModels.Articles
             OnPropertyChanged(nameof(Comments));
             if (SelectedArticle != null)
             {
-                AddCommentCommand = new OpenAddCommentCommand(_modalNavigationStore, _commentsStore, SelectedArticle.Id);
+                AddCommentCommand = new OpenAddCommentCommand(_modalNavigationStore, _commentsStore, SelectedArticle.Id, _apiClient, _commentService);
                 LoadCommentsForArticle(SelectedArticle);
             }
             else
             {
-                AddCommentCommand = new OpenAddCommentCommand(_modalNavigationStore, _commentsStore, null);
+                AddCommentCommand = new OpenAddCommentCommand(_modalNavigationStore, _commentsStore, null, _apiClient, _commentService);
                 CommentsListingViewModel = null;
             }
         }

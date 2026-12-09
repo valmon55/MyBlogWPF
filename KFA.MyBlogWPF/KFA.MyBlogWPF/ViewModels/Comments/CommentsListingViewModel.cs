@@ -52,7 +52,7 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
 
             //comments = new ObservableCollection<Comment>();
 
-            _commentsStore.CommentAdded += OnCommentAdded;
+            _commentsStore.CommentAdded += OnCommentAddedAsync;
             _commentsStore.CommentUpdated += OnCommentUpdated;
             _commentsStore.CommentDeleted += OnCommentDeleted;
             _userService = userService;
@@ -60,19 +60,19 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
             //LoadComments();
         }
 
-        private void OnCommentDeleted(int obj)
+        private async Task OnCommentDeleted(int obj)
         {
             throw new NotImplementedException();
         }
 
-        private void OnCommentUpdated(Comment comment)
+        private async Task OnCommentUpdated(Comment comment)
         {
             throw new NotImplementedException();
         }
 
-        private void OnCommentAdded(Comment comment)
+        private async Task OnCommentAddedAsync(Comment comment)
         {
-            throw new NotImplementedException();
+            await ReloadAllArticleCommentsAsync(_article);
         }
 
         public async Task ReloadAllArticleCommentsAsync(Article article)
@@ -101,7 +101,7 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
                         comment.User = users.Where(x => x.Id == comment.UserId).FirstOrDefault();
                         _commentsListingItemViewModels.Add(
                             new CommentsListingItemViewModel(article, comment, _modalNavigationStore,
-                                                            _commentsStore, _commentService));
+                                                            _commentsStore, _commentService, _apiClient));
                     }
                     Debug.WriteLine($"🔄 Загружено {comments?.Count ?? 0} комментариев");
                 }
@@ -116,7 +116,7 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
 
         protected override void Dispose()
         {
-            _commentsStore.CommentAdded -= OnCommentAdded;
+            _commentsStore.CommentAdded -= OnCommentAddedAsync;
             _commentsStore.CommentUpdated -= OnCommentUpdated;
             _commentsStore.CommentDeleted -= OnCommentDeleted;
 

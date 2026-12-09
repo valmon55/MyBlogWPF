@@ -21,16 +21,59 @@ namespace KFA.MyBlogWPF.Services
             _commentsStore = commentsStore;
         }
 
-        public Task<bool> AddCommentAsync(Comment comment)
+        public async Task<bool> AddCommentAsync(Comment comment)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrWhiteSpace(comment.Comment_Text))
+                Debug.WriteLine("❌ Комментарий не должен быть пустым");
+
+            const string endpoint = "Comment/AddComment";
+            try
+            {
+                var request = new AddCommentRequest()
+                {
+                    Comment = comment.Comment_Text,
+                    ArticleId = comment.ArticleId
+                };
+
+                var response = await _apiClient.PostAsync<AddCommentRequest, CommentResponse>(endpoint, request);
+                if (response.IsSuccess)
+                {
+                    Debug.WriteLine($"✅ Комментарий {request.Comment} успешно добавлен");
+
+                    await _commentsStore.Add(comment);
+                    return true;
+                }
+                Debug.WriteLine($"Ошибка при добавлении комментария {comment.Comment_Text}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"❌ Исключение при добавлении комментария: {comment.Comment_Text}");
+            }
+
         }
 
-        public Task<bool> DeleteCommentAsync(Comment comment)
+        public async Task<bool> DeleteCommentAsync(Comment comment)
         {
-            throw new NotImplementedException();
-        }
+            try
+            {
+                var endpoint = $"Comment/Delete?Id={comment.Id}";
 
+                var response = await _apiClient.DeleteAsync(endpoint);
+                if (response.IsSuccessStatusCode)
+                {
+                    Debug.WriteLine($"✅ Комментарий {comment.Comment_Text} удален");
+                    await _commentsStore.Delete(comment.Id);
+                    return true;
+                }
+                Debug.WriteLine($"Ошибка при удалении комментария {comment.Comment_Text}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"❌ Исключение при удалении комментария: {comment.Comment_Text}");
+            }
+        }
         public async Task<List<Comment>> GetAllArticleCommentsAsync(Article article)
         {
             Debug.WriteLine($"⏱️ Запрос всех комментариев статьи");

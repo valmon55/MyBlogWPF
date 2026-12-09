@@ -17,23 +17,26 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
         private readonly Article _article;
         private readonly ModalNavigationStore _modalNavigationStore;
         private readonly CommentsStore _commentsStore;
+        private readonly IApiClient _apiClient;
         private readonly ICommentService _commentService;
 
         public CommentsListingItemViewModel(
-            Article article, 
-            Comment comment, 
-            ModalNavigationStore modalNavigationStore, 
-            CommentsStore commentsStore, 
-            ICommentService commentService)
+            Article article,
+            Comment comment,
+            ModalNavigationStore modalNavigationStore,
+            CommentsStore commentsStore,
+            ICommentService commentService,
+            IApiClient apiClient)
         {
             Comment = comment;
             _article = article;
             _modalNavigationStore = modalNavigationStore;
             _commentsStore = commentsStore;
+            _apiClient = apiClient;
             _commentService = commentService;
 
             EditCommand = new OpenEditCommentCommand(this, modalNavigationStore, commentsStore);
-            DeleteCommand = new DeleteCommentCommand(this, commentsStore);
+            DeleteCommand = new DeleteCommentCommand(this, commentsStore, apiClient, commentService);
         }
         private bool isDeleting;
         public bool IsDeleting

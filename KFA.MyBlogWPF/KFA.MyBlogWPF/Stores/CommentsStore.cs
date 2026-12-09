@@ -11,9 +11,9 @@ namespace KFA.MyBlogWPF.Stores
 {
     public class CommentsStore
     {
-        public event Action<Comment> CommentAdded;
-        public event Action<Comment> CommentUpdated;
-        public event Action<int> CommentDeleted;
+        public event Func<Comment, Task> CommentAdded;
+        public event Func<Comment, Task> CommentUpdated;
+        public event Func<int, Task> CommentDeleted;
         public async Task Add(Comment comment)
         {
             CommentAdded?.Invoke(comment);
