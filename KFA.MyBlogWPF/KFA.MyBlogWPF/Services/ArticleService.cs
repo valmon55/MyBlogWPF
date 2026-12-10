@@ -112,7 +112,7 @@ namespace KFA.MyBlogWPF.Services
                 };
 
                 Debug.WriteLine($"⏱️ Начало обновления статьи ID={article.Id}");
-                var response = await _apiClient.PostAsync<EditArticleRequest, UserResponse>(endpoint, request);
+                var response = await _apiClient.PostAsync<EditArticleRequest, ArticleResponse>(endpoint, request);
                 Debug.WriteLine($"⏱️ Завершение обновления. Success={response.IsSuccess}");
                 if (response.IsSuccess)
                 {

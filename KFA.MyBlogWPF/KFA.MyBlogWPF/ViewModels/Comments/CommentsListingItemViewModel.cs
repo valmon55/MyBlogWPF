@@ -35,7 +35,7 @@ namespace KFA.MyBlogWPF.ViewModels.Comments
             _apiClient = apiClient;
             _commentService = commentService;
 
-            EditCommand = new OpenEditCommentCommand(this, modalNavigationStore, commentsStore);
+            EditCommand = new OpenEditCommentCommand(this, modalNavigationStore, commentsStore, apiClient, commentService);
             DeleteCommand = new DeleteCommentCommand(this, commentsStore, apiClient, commentService);
         }
         private bool isDeleting;

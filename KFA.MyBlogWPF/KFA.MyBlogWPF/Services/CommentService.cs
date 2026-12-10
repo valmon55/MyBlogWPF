@@ -92,9 +92,35 @@ namespace KFA.MyBlogWPF.Services
 
         }
 
-        public Task<bool> UpdateCommentAsync(Comment comment)
+        public async Task<bool> UpdateCommentAsync(Comment comment)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrEmpty(comment.Comment_Text))
+                throw new ArgumentException("Комментарий не должен быть пустым", nameof(comment.Comment_Text));
+
+            const string endpoint = "Comment/Update";
+            try
+            {
+                var request = new EditCommentRequest()
+                {
+                    Id = comment.Id,
+                    Comment = comment.Comment_Text
+                };
+
+                Debug.WriteLine($"⏱️ Начало обновления комментария ID={comment.Id}");
+                var response = await _apiClient.PostAsync<EditCommentRequest, CommentResponse>(endpoint, request);
+                Debug.WriteLine($"⏱️ Завершение обновления. Success={response.IsSuccess}");
+                if (response.IsSuccess)
+                {
+                    Debug.WriteLine($"✅ Комментарий c Id: {request.Id} и текстом: {request.Comment} успешно обновлен");
+                    return true;
+                }
+                Debug.WriteLine($"Ошибка при обновлении комментария: {comment.Comment_Text}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"❌ Исключение при обновлении комментария c Id: {comment.Id} и текстом: {comment.Comment_Text}");
+            }
         }
     }
 }
